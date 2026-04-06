@@ -1,0 +1,13 @@
+{
+  "name": "M5StickC Plus2 Remote",
+  "version": "1.0.0",
+  "home_page": "https://m5stack.com",
+  "builds": [
+    {
+      "chipFamily": "ESP32",
+      "parts": [
+        { "path": "firmware.bin", "offset": 0 }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>M5StickC Flasher — MacBook Edition</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+    <style>
+        :root {
+            --bg-color: #0b0b0b;
+            --window-bg: rgba(30, 30, 30, 0.7);
+            --sidebar-bg: rgba(20, 20, 20, 0.4);
+            --text-color: #ffffff;
+            --text-secondary: #a0a0a0;
+            --accent-color: #007aff;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --glass-blur: blur(25px);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-color);
+            overflow: hidden;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .macos-window {
+            width: 800px;
+            height: 500px;
+            background: var(--window-bg);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.5), inset 0 0 0 1px rgba(255,255,255,0.05);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            animation: windowEnter 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes windowEnter {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        /* Title Bar */
+        .title-bar {
+            height: 52px;
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border-bottom: 1px solid var(--border-color);
+            user-select: none;
+        }
+
+        .traffic-lights {
+            display: flex;
+            gap: 8px;
+            width: 100px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .red { background: #ff5f56; }
+        .yellow { background: #ffbd2e; }
+        .green { background: #27c93f; }
+
+        .window-title {
+            flex: 1;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-right: 100px; /* Offset for symmetry */
+        }
+
+        /* Main Content area */
+        .content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 220px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border-color);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .sidebar-section h3 {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            opacity: 0.6;
+        }
+
+        .sidebar-item {
+            font-size: 13px;
+            padding: 8px 10px;
+            border-radius: 6px;
+            cursor: default;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-item.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-color);
+        }
+
+        .sidebar-item:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        /* Main Area */
+        .main-view {
+            flex: 1;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+        }
+
+        .device-icon-container {
+            width: 120px;
+            height: 120px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        .device-icon-container::after {
+            content: '';
+            position: absolute;
+            inset: -5px;
+            border-radius: 29px;
+            background: conic-gradient(from 0deg, transparent, var(--accent-color), transparent);
+            opacity: 0.3;
+            animation: rotate 4s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .device-icon {
+            font-size: 48px;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            background: linear-gradient(to bottom, #fff, #a0a0a0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p {
+            font-size: 15px;
+            color: var(--text-secondary);
+            max-width: 400px;
+            margin-bottom: 32px;
+            line-height: 1.5;
+        }
+
+        /* ESP Web Tools Overrides */
+        esp-web-install-button {
+            --esp-tools-button-color: var(--accent-color);
+            --esp-tools-button-text-color: #fff;
+            --esp-tools-button-border-radius: 8px;
+            display: block;
+            margin-top: 10px;
+        }
+
+        esp-web-install-button::part(button) {
+            padding: 12px 24px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 4px 15px rgba(0, 122, 255, 0.3);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        esp-web-install-button::part(button):hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 122, 255, 0.4);
+        }
+
+        .footer-note {
+            position: absolute;
+            bottom: 20px;
+            font-size: 11px;
+            color: var(--text-secondary);
+            opacity: 0.5;
+        }
+
+        /* Error state */
+        .unsupported {
+            display: none;
+            padding: 20px;
+            background: rgba(255, 95, 86, 0.1);
+            border: 1px solid rgba(255, 95, 86, 0.3);
+            border-radius: 8px;
+            color: #ff5f56;
+            margin-top: 20px;
+        }
+
+        /* Protocol Check Overlay */
+        #protocol-warning {
+            display: none;
+            position: absolute;
+            top: 52px;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 100;
+            padding: 40px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .command-box {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--border-color);
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 13px;
+            margin: 20px 0;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .command-box:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="macos-window">
+        <!-- Title bar -->
+        <div class="title-bar">
+            <div class="traffic-lights">
+                <div class="dot red"></div>
+                <div class="dot yellow"></div>
+                <div class="dot green"></div>
+            </div>
+            <div class="window-title">M5StickC Flash Utility</div>
+        </div>
+
+        <div class="content" style="position: relative;">
+            <!-- Protocol Warning -->
+            <div id="protocol-warning">
+                <span style="font-size: 40px; margin-bottom: 20px;">⚠️</span>
+                <h2 style="margin-bottom: 10px;">Local File Detected</h2>
+                <p style="font-size: 14px;">Browsers block the manifest download when using the <b>file://</b> protocol for security reasons.</p>
+                <p style="font-size: 14px;">Please run a local server. If you have Python installed, run this in your folder:</p>
+                <div class="command-box" onclick="copyCommand()">python -m http.server 8000</div>
+                <p style="font-size: 12px; margin-top: 10px;">Then open: <a href="http://localhost:8000/flasher.html" style="color: var(--accent-color);">http://localhost:8000/flasher.html</a></p>
+                <button onclick="document.getElementById('protocol-warning').style.display='none'" style="margin-top: 20px; background: transparent; border: 1px solid var(--border-color); color: white; padding: 8px 16px; border-radius: 6px; cursor: pointer;">I understand, proceed anyway</button>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-section">
+                    <h3>Library</h3>
+                    <div class="sidebar-item active">
+                        <span>📦</span> All Firmwares
+                    </div>
+                    <div class="sidebar-item">
+                        <span>🔧</span> Settings
+                    </div>
+                </div>
+                <div class="sidebar-section">
+                    <h3>Status</h3>
+                    <div class="sidebar-item" id="serial-status">
+                        <span>🔌</span> Ready to Connect
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main area -->
+            <div class="main-view">
+                <div class="device-icon-container">
+                    <span class="device-icon">📱</span>
+                </div>
+                
+                <h1>Connect Your Device</h1>
+                <p>Plug in your M5StickC Plus2 via USB and click the button below to start the flashing process.</p>
+
+                <esp-web-install-button manifest="manifest.json">
+                    <button slot="activate">Flash Firmware</button>
+                    <span slot="unsupported">Your browser doesn't support Web Serial!</span>
+                </esp-web-install-button>
+
+                <div id="unsupported-msg" class="unsupported">
+                    Web Serial API is not supported in this browser. Please use Chrome, Edge, or Opera.
+                </div>
+
+                <div class="footer-note">Designed for macOS-like experience • Powered by ESP Web Tools</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check for Web Serial support
+        if (!('serial' in navigator)) {
+            document.querySelector('esp-web-install-button').style.display = 'none';
+            document.getElementById('unsupported-msg').style.display = 'block';
+        }
+
+        // Check for correct protocol
+        if (window.location.protocol === 'file:') {
+            document.getElementById('protocol-warning').style.display = 'flex';
+        }
+
+        function copyCommand() {
+            navigator.clipboard.writeText('python -m http.server 8000');
+            alert('Command copied! Paste it in your terminal.');
+        }
+
+        // Custom interaction (visual only)
+        document.querySelector('esp-web-install-button').addEventListener('state-changed', (ev) => {
+            const statusText = document.getElementById('serial-status');
+            if (ev.detail.state === 'INSTALLING') {
+                statusText.innerHTML = '<span>⚡</span> Flashing...';
+            } else if (ev.detail.state === 'CONNECTED') {
+                statusText.innerHTML = '<span>✅</span> Connected';
+            }
+        });
+    </script>
+</body>
+</html>
